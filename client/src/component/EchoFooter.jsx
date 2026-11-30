@@ -158,7 +158,7 @@ export default function EchoFooter() {
                                 <div className="mt-4 space-y-2">
                                     {/* Primary Brochure Button */}
                                     <a
-                                        href="https://drive.google.com/uc?export=download&id=1_KTN2gb4tdGVJmWOiidoQd4F01Tp5jud"
+                                        href="https://drive.google.com/file/d/1Nz8f6QEvfItFEdFIqY0CIGJnOce5n2cX/view?usp=drive_link"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="bg-[#C5A253] hover:bg-[#b38f42] text-[#051C12] font-bold text-[11px] uppercase tracking-wider py-2 px-3 rounded-lg flex items-center justify-between transition-colors w-full"
