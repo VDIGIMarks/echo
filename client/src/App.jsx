@@ -5,6 +5,7 @@ import './App.css'
 import Navbar from './component/Navbar/Navbar'
 import EchoFooter from './component/EchoFooter'
 import ScrollToTop from './component/Common/ScrollToTop'
+import Snowfall from './component/HomePages/Snowfall'
 
 import echoLogo from './assets/echologo2.png'
 
@@ -23,6 +24,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <Snowfall />
       <Navbar />
       <Suspense fallback={
         <div className="min-h-screen bg-[#05110B] flex flex-col items-center justify-center gap-4 text-[#C6A15B] px-4">
