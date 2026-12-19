@@ -5,6 +5,7 @@ import './App.css'
 import Navbar from './component/Navbar/Navbar'
 import EchoFooter from './component/EchoFooter'
 import ScrollToTop from './component/Common/ScrollToTop'
+import MasterPlanPopup from './component/Common/MasterPlanPopup'
 import Snowfall from './component/HomePages/Snowfall'
 
 import echoLogo from './assets/echologo2.png'
@@ -24,6 +25,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <MasterPlanPopup />
       <Snowfall />
       <Navbar />
       <Suspense fallback={

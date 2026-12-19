@@ -1,6 +1,7 @@
-import React, { useState, useRef } from 'react';
-import { Compass, ZoomIn } from 'lucide-react';
-import imageSrc from "../../assets/masterlayout.jpeg";
+import { useState, useRef } from 'react';
+import { ZoomIn, ZoomOut, RotateCcw, Maximize2 } from 'lucide-react';
+import imageSrc from "../../assets/masterplan-popup.png";
+import MasterPlanLightbox from "../Common/MasterPlanLightbox";
 
 export default function MasterPlanS() {
     const [selectedHotspot, setSelectedHotspot] = useState(null);
@@ -8,6 +9,7 @@ export default function MasterPlanS() {
     const [panPosition, setPanPosition] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
     // Touch gesture tracking state
     const touchDistanceRef = useRef(null);
@@ -20,11 +22,24 @@ export default function MasterPlanS() {
     ];
 
     const mapFeatures = [
-        { id: 1, title: 'Resort Zone', description: 'Luxury resort, clubhouse, spa, restaurant & more' },
-        { id: 2, title: 'Villa Zone', description: 'Premium villas with private gardens & luxury amenities' },
-        { id: 3, title: 'Plot Zone', description: 'Residential plots in different sizes with wide roads' },
-        { id: 4, title: 'Landscape Zone', description: 'Parks, lake, walking trails & green open spaces' },
+        { id: 1, title: 'Resort Zone', description: '5 acre resort zone with 2 lawns, water body lake & green area' },
+        { id: 2, title: 'Villa Zone', description: '5.63 acres villa area featuring 115 villas & 1 club house' },
+        { id: 3, title: 'Club House & Lawns', description: 'Central club house, Lawn 1 with water body & Lawn 2 green space' },
+        { id: 4, title: 'Landscape Zone', description: '3.37 acres green forest area with curved paths & nature walks' },
     ];
+
+    const resetZoom = () => {
+        setZoomLevel(1);
+        setPanPosition({ x: 0, y: 0 });
+    };
+
+    const adjustZoom = (delta) => {
+        setZoomLevel((prev) => {
+            const next = Math.min(Math.max(prev + delta, 1), 4);
+            if (next === 1) setPanPosition({ x: 0, y: 0 });
+            return next;
+        });
+    };
 
     // Helper: Distance between two touch points
     const getTouchDistance = (touches) => {
@@ -47,16 +62,12 @@ export default function MasterPlanS() {
     };
 
     const handleTouchMove = (e) => {
-        // Pinch-to-zoom with 2 fingers
         if (e.touches.length === 2 && touchDistanceRef.current !== null) {
             const newDistance = getTouchDistance(e.touches);
             const delta = newDistance - touchDistanceRef.current;
-
-            setZoomLevel((prev) => Math.min(Math.max(prev + delta * 0.01, 1), 3));
+            adjustZoom(delta * 0.01);
             touchDistanceRef.current = newDistance;
-        }
-        // Move/Pan map with 1 finger when zoomed in
-        else if (e.touches.length === 1 && isDragging && zoomLevel > 1) {
+        } else if (e.touches.length === 1 && isDragging && zoomLevel > 1) {
             setPanPosition({
                 x: e.touches[0].clientX - dragStart.x,
                 y: e.touches[0].clientY - dragStart.y,
@@ -72,8 +83,7 @@ export default function MasterPlanS() {
     // Mouse Controls
     const handleWheelZoom = (e) => {
         e.preventDefault();
-        const zoomDelta = e.deltaY < 0 ? 0.2 : -0.2;
-        setZoomLevel((prev) => Math.min(Math.max(prev + zoomDelta, 1), 3));
+        adjustZoom(e.deltaY < 0 ? 0.25 : -0.25);
     };
 
     const handleMouseDown = (e) => {
@@ -93,19 +103,18 @@ export default function MasterPlanS() {
 
     const handleDoubleClick = () => {
         if (zoomLevel > 1) {
-            setZoomLevel(1);
-            setPanPosition({ x: 0, y: 0 });
+            resetZoom();
         } else {
-            setZoomLevel(2);
+            setZoomLevel(2.2);
         }
     };
 
     return (
-        <div className="min-h-screen bg-[#FAF7F2] p-4 md:p-8 font-sans flex items-center justify-center">
-            <div className="max-w-7xl w-full bg-[#FAF7F2] rounded-3xl border border-stone-200/80 p-6 md:p-8 shadow-xs space-y-6">
+        <div className="bg-[#FAF7F2] px-3 sm:px-6 md:px-8 py-8 md:py-12 font-sans">
+            <div className="max-w-7xl mx-auto space-y-5 md:space-y-6">
 
                 {/* Header */}
-                <div className="text-center space-y-2">
+                <div className="text-center">
                     <div className="flex items-center justify-center space-x-3 text-[#1C3026]">
                         <h1 className="text-2xl md:text-3xl font-serif font-bold tracking-widest uppercase">
                             MASTER PLAN
@@ -118,13 +127,63 @@ export default function MasterPlanS() {
                     </div>
                 </div>
 
-                {/* Main Content Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                {/* Full-Width Panoramic Master Plan Card (zero extra empty space) */}
+                <div className="rounded-2xl overflow-hidden border border-[#C6A15B]/35 bg-[#0A1A12] shadow-lg">
+                    {/* Zoom Controls Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2 border-b border-[#C6A15B]/20 bg-[#0D2117]">
+                        <span className="text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#E8CE9A] font-medium">
+                            Interactive Master Plan
+                        </span>
 
-                    {/* Map Container */}
+                        <div className="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onClick={() => adjustZoom(-0.5)}
+                                disabled={zoomLevel <= 1}
+                                aria-label="Zoom out"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#C6A15B]/40 text-[#E8CE9A] hover:bg-[#C6A15B] hover:text-[#0A1A12] disabled:opacity-35 transition-colors cursor-pointer"
+                            >
+                                <ZoomOut size={14} />
+                            </button>
+                            <span className="min-w-[42px] text-center text-[11px] font-medium text-[#E8CE9A] tabular-nums">
+                                {Math.round(zoomLevel * 100)}%
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => adjustZoom(0.5)}
+                                disabled={zoomLevel >= 4}
+                                aria-label="Zoom in"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#C6A15B]/40 text-[#E8CE9A] hover:bg-[#C6A15B] hover:text-[#0A1A12] disabled:opacity-35 transition-colors cursor-pointer"
+                            >
+                                <ZoomIn size={14} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={resetZoom}
+                                aria-label="Reset zoom"
+                                title="Reset zoom"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#C6A15B]/40 text-[#E8CE9A] hover:bg-[#C6A15B] hover:text-[#0A1A12] transition-colors cursor-pointer"
+                            >
+                                <RotateCcw size={13} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsLightboxOpen(true)}
+                                aria-label="Open full screen master plan"
+                                title="Full screen"
+                                className="ml-1 inline-flex items-center gap-1 px-2.5 h-7 rounded-full border border-[#C6A15B]/50 bg-[#C6A15B]/15 text-[#E8CE9A] hover:bg-[#C6A15B] hover:text-[#0A1A12] text-[11px] font-medium transition-colors cursor-pointer"
+                            >
+                                <Maximize2 size={12} />
+                                <span className="hidden sm:inline">Full View</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Map Viewport tightly matched to image aspect ratio */}
                     <div
-                        className={`lg:col-span-8 relative rounded-2xl overflow-hidden border border-stone-300 bg-stone-900 shadow-inner flex flex-col justify-between touch-none ${zoomLevel > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-pointer'
-                            }`}
+                        className={`relative w-full aspect-[1498/384] overflow-hidden bg-[#0A1A12] select-none touch-none ${
+                            zoomLevel > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
+                        }`}
                         onWheel={handleWheelZoom}
                         onMouseDown={handleMouseDown}
                         onMouseMove={handleMouseMove}
@@ -134,91 +193,68 @@ export default function MasterPlanS() {
                         onTouchMove={handleTouchMove}
                         onTouchEnd={handleTouchEnd}
                         onDoubleClick={handleDoubleClick}
+                        onClick={() => {
+                            if (zoomLevel === 1) setIsLightboxOpen(true);
+                        }}
                     >
-
-                        {/* Map Zoom & Pan Wrapper */}
-                        <div className="relative w-full h-[380px] md:h-[450px] overflow-hidden select-none">
-                            <div
-                                className="w-full h-full transition-transform duration-150 ease-out relative origin-center"
-                                style={{
-                                    transform: `scale(${zoomLevel}) translate(${panPosition.x / zoomLevel}px, ${panPosition.y / zoomLevel}px)`
-                                }}
-                            >
-                                <img
-                                    src={imageSrc}
-                                    alt="Master Plan"
-                                    className="w-full h-full object-contain pointer-events-none"
-                                />
-                            </div>
-
-                            {/* Compass Overlay */}
-                            <div className="absolute top-4 left-4 bg-black/40 backdrop-blur-md p-2 rounded-full border border-white/20 text-white shadow-lg pointer-events-none">
-                                <Compass className="w-8 h-8 md:w-9 md:h-9 text-stone-200 animate-pulse" />
-                            </div>
-
-                            {/* Instructions Overlay */}
-                            <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md text-amber-200 text-[11px] px-3 py-1.5 rounded-full border border-amber-400/30 pointer-events-none flex items-center space-x-1.5">
-                                <ZoomIn className="w-3.5 h-3.5" />
-                                <span>Pinch with 2 fingers to Zoom ({Math.round(zoomLevel * 100)}%)</span>
-                            </div>
-                        </div>
-
-                        {/* Legend Bar */}
-                        <div className="bg-[#101D17] border-t border-stone-800 px-4 py-3 flex items-center justify-around text-white text-xs">
-                            {zones.map((zone) => (
-                                <div key={zone.id} className="flex items-center space-x-2">
-                                    <span className={`w-3.5 h-3.5 rounded-xs ${zone.color} shadow-xs`}></span>
-                                    <span className="font-medium text-stone-200 text-[11px]">
-                                        {zone.name}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-
+                        <img
+                            src={imageSrc}
+                            alt="Master Plan showing 5.63 acres villa area, 5 acre resort zone, club house, lawns, water body lake, and 3.37 acres green forest area"
+                            draggable={false}
+                            className="w-full h-full object-contain block transition-transform duration-150 ease-out origin-center"
+                            style={{
+                                transform: `translate(${panPosition.x}px, ${panPosition.y}px) scale(${zoomLevel})`,
+                            }}
+                        />
                     </div>
 
-                    {/* Right Side Panel */}
-                    <div className="lg:col-span-4 bg-[#102319] text-stone-100 rounded-2xl p-5 shadow-lg border border-[#1a3325] flex flex-col justify-between">
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-xs font-serif font-bold text-amber-300 uppercase tracking-widest">
-                                    MAP FEATURES
-                                </h3>
-                                <p className="text-[10px] text-stone-400 mt-0.5">
-                                    Overview of site zones and layout
-                                </p>
+                    {/* Legend Bar */}
+                    <div className="bg-[#101D17] border-t border-stone-800 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-around gap-3 text-white text-xs">
+                        {zones.map((zone) => (
+                            <div key={zone.id} className="flex items-center space-x-2">
+                                <span className={`w-3 h-3 rounded-xs ${zone.color} shadow-xs`}></span>
+                                <span className="font-medium text-stone-200 text-[11px]">
+                                    {zone.name}
+                                </span>
                             </div>
-
-                            <div className="space-y-2.5 pt-1">
-                                {mapFeatures.map((item) => (
-                                    <div
-                                        key={item.id}
-                                        onClick={() => setSelectedHotspot(item.id)}
-                                        className={`flex items-start space-x-3 p-2.5 rounded-xl cursor-pointer transition-colors ${selectedHotspot === item.id
-                                            ? 'bg-stone-800/80 border border-amber-500/30'
-                                            : 'hover:bg-stone-800/40'
-                                            }`}
-                                    >
-                                        <div className="w-6 h-6 rounded-full border border-amber-300/80 text-amber-300 flex items-center justify-center text-xs font-serif font-bold flex-shrink-0 mt-0.5">
-                                            {item.id}
-                                        </div>
-                                        <div>
-                                            <h4 className="text-xs font-semibold text-stone-200 leading-tight">
-                                                {item.title}
-                                            </h4>
-                                            <p className="text-[10px] text-stone-400 leading-snug mt-1">
-                                                {item.description}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                        ))}
                     </div>
-
                 </div>
 
+                {/* Map Features Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    {mapFeatures.map((item) => (
+                        <div
+                            key={item.id}
+                            onClick={() => setSelectedHotspot(item.id)}
+                            className={`flex items-start space-x-3 p-4 rounded-xl cursor-pointer transition-all bg-[#102319] text-stone-100 border ${
+                                selectedHotspot === item.id
+                                    ? 'border-[#C6A15B] shadow-md'
+                                    : 'border-[#1a3325] hover:border-[#C6A15B]/50'
+                            }`}
+                        >
+                            <div className="w-7 h-7 rounded-full border border-amber-300/80 text-amber-300 flex items-center justify-center text-xs font-serif font-bold flex-shrink-0 mt-0.5">
+                                {item.id}
+                            </div>
+                            <div>
+                                <h4 className="text-xs font-semibold text-[#E8CE9A] leading-tight">
+                                    {item.title}
+                                </h4>
+                                <p className="text-[11px] text-stone-300 leading-snug mt-1">
+                                    {item.description}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
+
+            <MasterPlanLightbox
+                isOpen={isLightboxOpen}
+                onClose={() => setIsLightboxOpen(false)}
+                src={imageSrc}
+                alt="Master Plan showing 5.63 acres villa area, 5 acre resort zone, club house, lawns, water body lake, and 3.37 acres green forest area"
+            />
         </div>
     );
 }
